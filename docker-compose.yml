@@ -43,8 +43,6 @@ services:
       DB_PASSWORD: enzolt_payments_secure_password_2026!
       DB_NAME: enzolt_payments
       JWT_SECRET: vvk_engineering_jwt_production_secret_2026!
-    ports:
-      - "3001:3001"
     volumes:
       - enzolt_payments_uploads:/app/uploads
     networks:
