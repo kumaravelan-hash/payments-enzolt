@@ -49,7 +49,7 @@ export default function Login() {
 
   const fillAdmin = () => {
     setIdentifier('admin@enzolt.com');
-    setPassword('admin@1234');
+    setPassword('admin1234');
   };
 
   return (

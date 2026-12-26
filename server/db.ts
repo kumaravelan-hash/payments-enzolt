@@ -355,10 +355,10 @@ export async function initDatabase() {
       'SELECT id, email, password_hash, role_id, status FROM users WHERE email IN (?, ?, ?) OR username = ? LIMIT 1',
       ['admin@enzolt.com', 'admin@vvkengg.com', 'admin@vvk.com', 'admin']
     );
-    const adminPasswordHash = await bcrypt.hash('admin@1234', 10);
+    const adminPasswordHash = await bcrypt.hash('admin1234', 10);
 
     if (adminUsers.length === 0) {
-      console.log('[Enzolt Energy Database] Seeding default admin user (admin@enzolt.com / admin@1234)...');
+      console.log('[Enzolt Energy Database] Seeding default admin user (admin@enzolt.com / admin1234)...');
       await pool.query(`
         INSERT INTO users (id, user_code, name, email, username, password_hash, mobile, role_id, department, status)
         VALUES (1, 'VVK-USR-001', 'Praveen (Admin)', 'admin@enzolt.com', 'admin', ?, '9876543210', 1, 'Executive', 'active')
@@ -368,9 +368,9 @@ export async function initDatabase() {
         adminUsers[0].email !== 'admin@enzolt.com'
         || adminUsers[0].role_id !== 1
         || adminUsers[0].status !== 'active'
-        || !(await bcrypt.compare('admin@1234', adminUsers[0].password_hash));
+        || !(await bcrypt.compare('admin1234', adminUsers[0].password_hash));
       if (needsAdminRepair) {
-        console.log('[Enzolt Energy Database] Updating default admin user (admin@enzolt.com / admin@1234)...');
+        console.log('[Enzolt Energy Database] Updating default admin user (admin@enzolt.com / admin1234)...');
         await pool.query(
           'UPDATE users SET email = ?, password_hash = ?, status = ?, role_id = ? WHERE id = ?',
           ['admin@enzolt.com', adminPasswordHash, 'active', 1, adminUsers[0].id]
