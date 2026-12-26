@@ -50,11 +50,6 @@ export default function Login() {
     }
   };
 
-  const fillAdmin = () => {
-    setIdentifier('admin@enzolt.com');
-    setPassword('admin1234');
-  };
-
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-black font-sans text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -202,17 +197,6 @@ export default function Login() {
                 {!isLoading && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />}
               </button>
             </form>
-
-            <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 text-xs sm:mt-7 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-slate-500">Need a demo account?</span>
-              <button
-                type="button"
-                onClick={fillAdmin}
-                className="self-start rounded-lg bg-vvk-50 px-3 py-2 font-bold text-vvk-700 transition hover:bg-vvk-100 sm:self-auto"
-              >
-                Fill admin details
-              </button>
-            </div>
           </div>
         </section>
       </div>
