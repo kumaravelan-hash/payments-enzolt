@@ -77,7 +77,7 @@ router.post('/', requireAuth, requirePermission('users.create'), async (req: Aut
     // Auto-generate user code
     const countRow = await query<any>('SELECT max(id) as max_id FROM users');
     const nextNum = (countRow[0]?.max_id || 0) + 1;
-    const userCode = `VVK-USR-${String(nextNum).padStart(3, '0')}`;
+    const userCode = `ENZ-${String(nextNum).padStart(3, '0')}`;
 
     const passwordHash = await bcrypt.hash(password, 10);
 

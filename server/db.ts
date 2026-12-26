@@ -374,7 +374,7 @@ export async function initDatabase() {
       console.log('[Enzolt Energy Database] Seeding default admin user (admin@enzolt.com / admin1234)...');
       await pool.query(`
         INSERT INTO users (id, user_code, name, email, username, password_hash, mobile, role_id, department, status)
-        VALUES (1, 'VVK-USR-001', 'Praveen (Admin)', 'admin@enzolt.com', 'admin', ?, '9876543210', 1, 'Executive', 'active')
+        VALUES (1, 'ENZ-001', 'Praveen (Admin)', 'admin@enzolt.com', 'admin', ?, '9876543210', 1, 'Executive', 'active')
       `, [adminPasswordHash]);
     } else {
       const needsAdminRepair =
@@ -401,7 +401,7 @@ export async function initDatabase() {
       console.log('[Enzolt Energy Database] Seeding Account Executive user (lekha@enzolt.com / Lekha@1234)...');
       await pool.query(`
         INSERT INTO users (user_code, name, email, username, password_hash, mobile, role_id, department, status)
-        VALUES ('VVK-USR-002', 'Lekha', 'lekha@enzolt.com', 'lekha', ?, NULL, 2, 'Accounts', 'active')
+        VALUES ('ENZ-002', 'Lekha', 'lekha@enzolt.com', 'lekha', ?, NULL, 2, 'Accounts', 'active')
       `, [lekhaPasswordHash]);
     } else {
       const needsRepair =
@@ -417,6 +417,8 @@ export async function initDatabase() {
         );
       }
     }
+
+    await pool.query("UPDATE users SET user_code = REPLACE(user_code, 'VVK-USR-', 'ENZ-') WHERE user_code LIKE 'VVK-USR-%'");
 
     console.log('[VVK Database] Initialization complete.');
   } catch (error) {
