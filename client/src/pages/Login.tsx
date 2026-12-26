@@ -114,7 +114,7 @@ export default function Login() {
           </div>
 
           <p className="hidden text-[11px] font-medium text-slate-500 lg:block">
-            VVK ENGINEERING <span className="mx-2 text-slate-700">/</span> INTERNAL WORKSPACE
+            ENZOLT ENERGY <span className="mx-2 text-slate-700">/</span> INTERNAL WORKSPACE
           </p>
         </section>
 

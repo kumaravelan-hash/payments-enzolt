@@ -42,7 +42,20 @@ export async function execute(sql: string, params: any[] = []): Promise<mysql.Re
 }
 
 export async function initDatabase() {
-  console.log(`[VVK Database] Initializing schema on ${dbHost}:${dbPort}/${dbName}...`);
+  console.log(`[Enzolt Energy Database] Initializing schema on ${dbHost}:${dbPort}/${dbName}...`);
+  for (let attempt = 1; attempt <= 20; attempt++) {
+    try {
+      await pool.query('SELECT 1');
+      break;
+    } catch (err) {
+      if (attempt === 20) {
+        console.error('[Enzolt Energy Database] Could not connect to MySQL after 20 attempts:', err);
+        return;
+      }
+      console.log(`[Enzolt Energy Database] Waiting for MySQL (attempt ${attempt}/20)...`);
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  }
   try {
     // 1. Ensure Roles table
     await pool.query(`
@@ -379,23 +392,28 @@ export async function initDatabase() {
     }
 
     const [lekhaUsers]: any = await pool.query(
-      'SELECT id, password_hash, role_id, status FROM users WHERE email = ? OR username = ? LIMIT 1',
-      ['lekha@vvk.com', 'lekha']
+      'SELECT id, email, password_hash, role_id, status FROM users WHERE email IN (?, ?) OR username = ? LIMIT 1',
+      ['lekha@enzolt.com', 'lekha@vvk.com', 'lekha']
     );
-    const lekhaPasswordHash = await bcrypt.hash('lekha@1234', 10);
+    const lekhaPasswordHash = await bcrypt.hash('Lekha@1234', 10);
 
     if (lekhaUsers.length === 0) {
-      console.log('[VVK Database] Seeding Account Executive user (lekha@vvk.com)...');
+      console.log('[Enzolt Energy Database] Seeding Account Executive user (lekha@enzolt.com / Lekha@1234)...');
       await pool.query(`
         INSERT INTO users (user_code, name, email, username, password_hash, mobile, role_id, department, status)
-        VALUES ('VVK-USR-002', 'Lekha', 'lekha@vvk.com', 'lekha', ?, NULL, 2, 'Accounts', 'active')
+        VALUES ('VVK-USR-002', 'Lekha', 'lekha@enzolt.com', 'lekha', ?, NULL, 2, 'Accounts', 'active')
       `, [lekhaPasswordHash]);
     } else {
-      const needsPasswordRepair = !(await bcrypt.compare('lekha@1234', lekhaUsers[0].password_hash));
-      if (needsPasswordRepair || lekhaUsers[0].role_id !== 2 || lekhaUsers[0].status !== 'active') {
+      const needsRepair =
+        lekhaUsers[0].email !== 'lekha@enzolt.com'
+        || lekhaUsers[0].role_id !== 2
+        || lekhaUsers[0].status !== 'active'
+        || !(await bcrypt.compare('Lekha@1234', lekhaUsers[0].password_hash));
+      if (needsRepair) {
+        console.log('[Enzolt Energy Database] Updating Account Executive user (lekha@enzolt.com / Lekha@1234)...');
         await pool.query(
-          'UPDATE users SET password_hash = ?, role_id = 2, status = ? WHERE id = ?',
-          [lekhaPasswordHash, 'active', lekhaUsers[0].id]
+          'UPDATE users SET email = ?, password_hash = ?, role_id = 2, status = ? WHERE id = ?',
+          ['lekha@enzolt.com', lekhaPasswordHash, 'active', lekhaUsers[0].id]
         );
       }
     }

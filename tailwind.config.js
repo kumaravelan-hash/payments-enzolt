@@ -10,8 +10,8 @@ export default {
       fontFamily: {
         sans: ['Montserrat', 'sans-serif'],
         montserrat: ['Montserrat', 'sans-serif'],
-        display: ['Zalando Sans Expanded', 'Montserrat', 'sans-serif'],
-        cta: ['Manrope', 'Montserrat', 'sans-serif'],
+        display: ['Montserrat', 'sans-serif'],
+        cta: ['Montserrat', 'sans-serif'],
       },
       colors: {
         enzolt: {
