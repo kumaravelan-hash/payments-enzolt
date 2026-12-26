@@ -1,0 +1,75 @@
+name: enzolt-payments
+
+services:
+  # Isolated MySQL 8 Database container for VVK Engineering
+  enzolt-payments-db:
+    image: mysql:8.0
+    container_name: enzolt-payments-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: enzolt_payments_root_pass_2026!
+      MYSQL_DATABASE: enzolt_payments
+      MYSQL_USER: enzolt_payments_user
+      MYSQL_PASSWORD: enzolt_payments_secure_password_2026!
+    volumes:
+      - enzolt_payments_mysql_data:/var/lib/mysql
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - enzolt-payments-internal
+    ports:
+      - "3308:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-penzolt_payments_root_pass_2026!"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # VVK Engineering Application
+  enzolt-payments-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: enzolt-payments
+    restart: unless-stopped
+    depends_on:
+      enzolt-payments-db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DB_HOST: enzolt-payments-db
+      DB_PORT: 3306
+      DB_USER: enzolt_payments_user
+      DB_PASSWORD: enzolt_payments_secure_password_2026!
+      DB_NAME: enzolt_payments
+      JWT_SECRET: vvk_engineering_jwt_production_secret_2026!
+    ports:
+      - "3001:3001"
+    volumes:
+      - enzolt_payments_uploads:/app/uploads
+    networks:
+      - enzolt-payments-internal
+      - coolify
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=coolify"
+      - "traefik.http.services.enzolt-payments.loadbalancer.server.port=3001"
+      - "traefik.http.routers.enzolt-payments.rule=Host(`payments.enzolt.com`)"
+      - "traefik.http.routers.enzolt-payments.entrypoints=https"
+      - "traefik.http.routers.enzolt-payments.tls=true"
+      - "traefik.http.routers.enzolt-payments.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.enzolt-payments-http.rule=Host(`payments.enzolt.com`)"
+      - "traefik.http.routers.enzolt-payments-http.entrypoints=http"
+      - "traefik.http.routers.enzolt-payments-http.middlewares=enzolt-payments-https"
+      - "traefik.http.middlewares.enzolt-payments-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.enzolt-payments-https.redirectscheme.permanent=true"
+
+networks:
+  enzolt-payments-internal:
+    driver: bridge
+  coolify:
+    external: true
+
+volumes:
+  enzolt_payments_mysql_data:
+  enzolt_payments_uploads:
