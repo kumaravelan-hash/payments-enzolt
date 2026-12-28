@@ -1,6 +1,7 @@
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
+import { seedLivePayments } from './seedPayments';
 
 dotenv.config();
 
@@ -419,6 +420,8 @@ export async function initDatabase() {
     }
 
     await pool.query("UPDATE users SET user_code = REPLACE(user_code, 'VVK-USR-', 'ENZ-') WHERE user_code LIKE 'VVK-USR-%'");
+
+    await seedLivePayments(pool);
 
     console.log('[VVK Database] Initialization complete.');
   } catch (error) {
