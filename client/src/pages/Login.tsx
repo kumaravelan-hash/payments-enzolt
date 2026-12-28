@@ -51,10 +51,10 @@ export default function Login() {
   };
 
   return (
-    <div className="relative isolate min-h-screen overflow-hidden bg-black font-sans text-white">
+    <div className="relative isolate min-h-screen overflow-x-hidden bg-black font-sans text-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-[#B9FF00]/10 blur-3xl" />
-        <div className="absolute -bottom-56 right-0 h-[38rem] w-[38rem] rounded-full bg-[#B9F004]/10 blur-3xl" />
+        <div className="absolute -left-40 -top-48 h-[34rem] w-[34rem] rounded-full bg-white/[0.04] blur-3xl" />
+        <div className="absolute -bottom-56 right-0 h-[38rem] w-[38rem] rounded-full bg-white/[0.03] blur-3xl" />
         <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:48px_48px] opacity-30" />
       </div>
 
@@ -75,8 +75,8 @@ export default function Login() {
           </div>
 
           <div className="max-w-2xl py-0 lg:py-12">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#333333] bg-[#0a0a0a] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#B9F004] sm:mb-6">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#B9FF00] shadow-[0_0_12px_rgba(185,255,0,0.8)]" />
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#333333] bg-[#0a0a0a] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white sm:mb-6">
+              <span className="h-1.5 w-1.5 rounded-full bg-white" />
               Payments · Budgets · People
             </div>
             <h1 className="font-display max-w-xl text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl xl:text-6xl">
@@ -191,7 +191,7 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="group mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#B9FF00] px-4 py-3.5 text-sm font-bold text-black shadow-lg shadow-[#B9FF00]/20 transition hover:-translate-y-0.5 hover:bg-[#B9F004] hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-[#B9FF00]/30 disabled:cursor-not-allowed disabled:opacity-60"
+                className="group mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-3.5 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-zinc-800 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-black/20 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <span>{isLoading ? 'Authenticating...' : 'Sign in to Enzolt Energy'}</span>
                 {!isLoading && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />}

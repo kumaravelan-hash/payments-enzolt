@@ -73,7 +73,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   <span
                     className={`flex cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
                       active
-                        ? 'bg-[#B9FF00] text-black shadow-md shadow-[#B9FF00]/20'
+                        ? 'bg-vvk-700 text-white shadow-md'
                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                     }`}
                   >
@@ -146,7 +146,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 <div className="flex items-center gap-1 sm:gap-3">
                   <div className="hidden text-right sm:block">
                     <div className="text-xs font-bold text-slate-800">{user.name}</div>
-                    <div className="inline-block rounded-full border border-[#333333] bg-[#B9FF00]/15 px-2 py-0.5 text-[11px] font-medium text-[#B9F004]">
+                    <div className="inline-block rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-800">
                       {user.roleName} • {user.department}
                     </div>
                   </div>
@@ -187,7 +187,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                       <span
                         onClick={() => setMobileMenuOpen(false)}
                         className={`flex cursor-pointer items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition-all ${
-                          active ? 'bg-[#B9FF00] text-black font-bold' : 'text-[#B0B0B0] hover:bg-[#141414]'
+                          active ? 'bg-vvk-700 text-white font-bold' : 'text-slate-600 hover:bg-slate-100'
                         }`}
                       >
                         <Icon className="h-5 w-5" />

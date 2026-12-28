@@ -15,14 +15,14 @@
 }
 
 :root {
-  --app-bg: #f8fafc;
+  --app-bg: #ffffff;
   --surface: #ffffff;
-  --surface-soft: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --muted: #64748b;
-  --accent: #B9FF00;
-  --accent-secondary: #B9F004;
+  --surface-soft: #f4f4f5;
+  --border: #e4e4e7;
+  --text: #000000;
+  --muted: #52525b;
+  --accent: #000000;
+  --accent-secondary: #27272a;
 }
 
 :root[data-theme="dark"] {
@@ -32,6 +32,8 @@
   --border: #333333;
   --text: #ffffff;
   --muted: #b0b0b0;
+  --accent: #ffffff;
+  --accent-secondary: #e4e4e7;
   color-scheme: dark;
 }
 
@@ -63,6 +65,31 @@
 :root[data-theme="dark"] .border-slate-200,
 :root[data-theme="dark"] .border-slate-100 {
   border-color: var(--border) !important;
+}
+
+:root[data-theme="dark"] .bg-vvk-700 {
+  background-color: #ffffff !important;
+  color: #000000 !important;
+}
+
+:root[data-theme="dark"] .bg-vvk-700:hover,
+:root[data-theme="dark"] .hover\:bg-vvk-800:hover {
+  background-color: #e4e4e7 !important;
+  color: #000000 !important;
+}
+
+:root[data-theme="dark"] .text-vvk-700,
+:root[data-theme="dark"] .text-vvk-800 {
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .bg-vvk-50 {
+  background-color: #18181b !important;
+}
+
+:root[data-theme="dark"] .border-vvk-200,
+:root[data-theme="dark"] .border-vvk-300 {
+  border-color: #333333 !important;
 }
 
 .theme-toggle,
