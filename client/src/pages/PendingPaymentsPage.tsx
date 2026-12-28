@@ -177,7 +177,7 @@ export default function PendingPaymentsPage() {
       const aMulti = a.items.length >= 2 ? 1 : 0;
       const bMulti = b.items.length >= 2 ? 1 : 0;
       if (aMulti !== bMulti) return bMulti - aMulti;
-      if (aMulti === 1 && a.hasColoured !== b.hasColoured) return a.hasColoured ? -1 : 1;
+      if (a.hasColoured !== b.hasColoured) return a.hasColoured ? -1 : 1;
       return a.vendorName.localeCompare(b.vendorName);
     });
   };
@@ -299,6 +299,45 @@ export default function PendingPaymentsPage() {
         </td>
       </tr>
     );
+  };
+
+  const renderTableRows = (items: typeof enrichedPayments) => {
+    if (!combinedVendor) {
+      return items.map(({ payment, priority }, idx) =>
+        renderPaymentRow(payment, priority, idx)
+      );
+    }
+
+    let runningIdx = 0;
+    return groupPaymentsByVendor(items).map((group) => {
+      const groupTotals = sumTotals(group.items);
+      return (
+        <React.Fragment key={`vendor-group-${group.key}`}>
+          {group.items.map(({ payment, priority }) => {
+            const row = renderPaymentRow(payment, priority, runningIdx);
+            runningIdx += 1;
+            return row;
+          })}
+          {group.items.length >= 2 && (
+            <tr className="bg-slate-100/90 border-t border-b border-slate-200 font-bold text-slate-900">
+              <td colSpan={8} className="py-2.5 px-4 text-right text-xs uppercase tracking-wider text-slate-700">
+                {group.vendorName} Total ({group.items.length} entries)
+              </td>
+              <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                {formatINR(groupTotals.totalAmount)}
+              </td>
+              <td className="py-2.5 px-4 text-right whitespace-nowrap text-emerald-700">
+                {formatINR(groupTotals.amountPaid)}
+              </td>
+              <td className="py-2.5 px-4 text-right whitespace-nowrap text-amber-700">
+                {formatINR(groupTotals.dueAmount)}
+              </td>
+              <td colSpan={3} />
+            </tr>
+          )}
+        </React.Fragment>
+      );
+    });
   };
 
   const colouredTotals = useMemo(
@@ -579,6 +618,16 @@ export default function PendingPaymentsPage() {
                   <input
                     type="checkbox"
                     aria-label="Select all visible rows"
+                    ref={(el) => {
+                      if (!el) return;
+                      const allSelected =
+                        visiblePayments.length > 0 &&
+                        visiblePayments.every(({ payment }) => selectedIds.includes(payment.id));
+                      const someSelected =
+                        visiblePayments.some(({ payment }) => selectedIds.includes(payment.id)) &&
+                        !allSelected;
+                      el.indeterminate = someSelected;
+                    }}
                     checked={visiblePayments.length > 0 && visiblePayments.every(({ payment }) => selectedIds.includes(payment.id))}
                     onChange={(e) => {
                       if (e.target.checked) {
@@ -609,7 +658,7 @@ export default function PendingPaymentsPage() {
             <tbody className="divide-y divide-slate-100 text-slate-800">
               {isLoading ? (
                 <tr>
-                  <td colSpan={13} className="py-10 text-center text-slate-400">
+                  <td colSpan={14} className="py-10 text-center text-slate-400">
                     Loading pending payments...
                   </td>
                 </tr>
@@ -619,41 +668,8 @@ export default function PendingPaymentsPage() {
                     No pending payments found for the selected filter.
                   </td>
                 </tr>
-              ) : combinedVendor ? (
-                groupPaymentsByVendor(visiblePayments).map((group) => {
-                  const groupTotals = sumTotals(group.items);
-                  return (
-                    <React.Fragment key={`vendor-group-${group.key}`}>
-                      <tr className="bg-slate-100/90 border-t border-slate-200 font-bold text-slate-900">
-                        <td colSpan={8} className="py-2.5 px-4">
-                          <div className="flex items-center justify-between gap-2">
-                            <span>{group.vendorName}</span>
-                            <span className="text-xs font-semibold text-slate-500">
-                              {group.items.length} invoice{group.items.length === 1 ? '' : 's'}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-4 text-right whitespace-nowrap">
-                          {formatINR(groupTotals.totalAmount)}
-                        </td>
-                        <td className="py-2.5 px-4 text-right whitespace-nowrap text-emerald-700">
-                          {formatINR(groupTotals.amountPaid)}
-                        </td>
-                        <td className="py-2.5 px-4 text-right whitespace-nowrap text-amber-700">
-                          {formatINR(groupTotals.dueAmount)}
-                        </td>
-                        <td colSpan={3} />
-                      </tr>
-                      {group.items.map(({ payment, priority }, idx) =>
-                        renderPaymentRow(payment, priority, idx)
-                      )}
-                    </React.Fragment>
-                  );
-                })
               ) : (
-                visiblePayments.map(({ payment, priority }, idx) =>
-                  renderPaymentRow(payment, priority, idx)
-                )
+                renderTableRows(visiblePayments)
               )}
             </tbody>
             {visiblePayments.length > 0 && (
@@ -710,6 +726,41 @@ export default function PendingPaymentsPage() {
           </div>
         </div>
       </div>
+
+      {!isLoading && selectedVendor !== 'all' && otherPendingPayments.length > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
+            <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700">
+              Other Pending Bills ({otherPendingPayments.length.toLocaleString('en-IN')})
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[1150px] text-left text-xs sm:text-sm">
+              <thead className="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200 tracking-wider">
+                <tr>
+                  <th className="py-3 px-3 text-center w-10" />
+                  <th className="py-3 px-3 text-center w-10">#</th>
+                  <th className="py-3 px-4">Priority</th>
+                  <th className="py-3 px-4">Invoice Date</th>
+                  <th className="py-3 px-4">Due Date</th>
+                  <th className="py-3 px-4">Invoice Number</th>
+                  <th className="py-3 px-4">Bill ID</th>
+                  <th className="py-3 px-4">Vendor Name</th>
+                  <th className="py-3 px-4 text-right">Total Amount</th>
+                  <th className="py-3 px-4 text-right">Amount Paid</th>
+                  <th className="py-3 px-4 text-right">Due Amount</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Bill</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-800">
+                {renderTableRows(otherPendingPayments)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {selectedPayment && (
         <RecordPaymentModal
