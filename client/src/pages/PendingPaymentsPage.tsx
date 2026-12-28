@@ -198,6 +198,109 @@ export default function PendingPaymentsPage() {
 
   const filteredTotals = useMemo(() => sumTotals(visiblePayments), [visiblePayments]);
 
+  const renderPaymentRow = (
+    payment: (typeof enrichedPayments)[number]['payment'],
+    priority: (typeof enrichedPayments)[number]['priority'],
+    idx: number
+  ) => {
+    const rowColor = String((payment as any).row_color || '').trim();
+    return (
+      <tr
+        key={payment.id}
+        style={rowColor ? { backgroundColor: rowColor.toLowerCase() === 'yellow' ? '#FEF08A' : rowColor } : undefined}
+        className="hover:bg-slate-50/70 transition-colors"
+      >
+        <td className="py-3 px-3 text-center">
+          <input
+            type="checkbox"
+            aria-label={`Select invoice ${payment.invoice_number}`}
+            checked={selectedIds.includes(payment.id)}
+            onChange={(e) => {
+              if (e.target.checked) {
+                setSelectedIds((prev) => (prev.includes(payment.id) ? prev : [...prev, payment.id]));
+              } else {
+                setSelectedIds((prev) => prev.filter((id) => id !== payment.id));
+              }
+            }}
+            className="h-4 w-4 rounded border-slate-300 text-vvk-700 focus:ring-vvk-600"
+          />
+        </td>
+        <td className="py-3 px-3 text-center text-slate-400 font-mono text-xs">
+          {idx + 1}
+        </td>
+        <td className="py-3 px-4 whitespace-nowrap">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${priority.badgeClass}`}
+          >
+            <span>{priority.label}</span>
+            <span className="opacity-75">· {priority.detail}</span>
+          </span>
+        </td>
+        <td className="py-3 px-4 font-mono text-slate-600 whitespace-nowrap">
+          {formatDisplayDate(payment.invoice_date)}
+        </td>
+        <td className="py-3 px-4 font-mono text-slate-700 font-semibold whitespace-nowrap">
+          {formatDisplayDate(payment.due_date)}
+        </td>
+        <td className="py-3 px-4 font-mono font-bold text-vvk-700 whitespace-nowrap">
+          {payment.invoice_number}
+        </td>
+        <td className="py-3 px-4 font-mono text-slate-600 whitespace-nowrap">
+          {payment.bill_id}
+        </td>
+        <td className="py-3 px-4 font-semibold whitespace-nowrap">
+          {payment.vendor_name}
+        </td>
+        <td className="py-3 px-4 text-right font-bold whitespace-nowrap">
+          {formatINR(payment.total_amount)}
+        </td>
+        <td className="py-3 px-4 text-right font-bold text-emerald-600 whitespace-nowrap">
+          {formatINR(payment.amount_paid)}
+        </td>
+        <td className="py-3 px-4 text-right font-bold text-amber-600 whitespace-nowrap">
+          {formatINR(payment.due_amount)}
+        </td>
+        <td className="py-3 px-4 whitespace-nowrap">
+          <span
+            className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${
+              payment.payment_status === 'partial'
+                ? 'bg-amber-50 text-amber-700'
+                : 'bg-slate-100 text-slate-600'
+            }`}
+          >
+            {payment.payment_status === 'partial' ? 'Partial' : 'Unpaid'}
+          </span>
+        </td>
+        <td className="py-3 px-4 whitespace-nowrap">
+          {payment.bill_file_url ? (
+            <a
+              href={payment.bill_file_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-vvk-700 font-semibold hover:underline"
+            >
+              <FileText className="h-4 w-4" /> Open
+            </a>
+          ) : (
+            '—'
+          )}
+        </td>
+        <td className="py-3 px-4 text-right whitespace-nowrap">
+          {hasPermission('payments.create') && (
+            <button
+              type="button"
+              onClick={() => setSelectedPayment(payment)}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-vvk-50 hover:bg-vvk-100 text-vvk-700 font-bold text-xs transition-colors"
+            >
+              <IndianRupee className="h-3.5 w-3.5" />
+              Pay
+            </button>
+          )}
+        </td>
+      </tr>
+    );
+  };
+
   const colouredTotals = useMemo(
     () =>
       sumTotals(
@@ -512,109 +615,45 @@ export default function PendingPaymentsPage() {
                 </tr>
               ) : visiblePayments.length === 0 ? (
                 <tr>
-                  <td colSpan={13} className="py-12 text-center text-slate-400">
+                  <td colSpan={14} className="py-12 text-center text-slate-400">
                     No pending payments found for the selected filter.
                   </td>
                 </tr>
-              ) : (
-                visiblePayments.map(({ payment, priority }, idx) => {
-                  const rowColor = String((payment as any).row_color || '').trim();
+              ) : combinedVendor ? (
+                groupPaymentsByVendor(visiblePayments).map((group) => {
+                  const groupTotals = sumTotals(group.items);
                   return (
-                  <tr
-                    key={payment.id}
-                    style={rowColor ? { backgroundColor: rowColor.toLowerCase() === 'yellow' ? '#FEF08A' : rowColor } : undefined}
-                    className="hover:bg-slate-50/70 transition-colors"
-                  >
-                    <td className="py-3 px-3 text-center">
-                      <input
-                        type="checkbox"
-                        aria-label={`Select invoice ${payment.invoice_number}`}
-                        checked={selectedIds.includes(payment.id)}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedIds((prev) => (prev.includes(payment.id) ? prev : [...prev, payment.id]));
-                          } else {
-                            setSelectedIds((prev) => prev.filter((id) => id !== payment.id));
-                          }
-                        }}
-                        className="h-4 w-4 rounded border-slate-300 text-vvk-700 focus:ring-vvk-600"
-                      />
-                    </td>
-                    <td className="py-3 px-3 text-center text-slate-400 font-mono text-xs">
-                      {idx + 1}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold ${priority.badgeClass}`}
-                      >
-                        <span>{priority.label}</span>
-                        <span className="opacity-75">· {priority.detail}</span>
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 font-mono text-slate-600 whitespace-nowrap">
-                      {formatDisplayDate(payment.invoice_date)}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-slate-700 font-semibold whitespace-nowrap">
-                      {formatDisplayDate(payment.due_date)}
-                    </td>
-                    <td className="py-3 px-4 font-mono font-bold text-vvk-700 whitespace-nowrap">
-                      {payment.invoice_number}
-                    </td>
-                    <td className="py-3 px-4 font-mono text-slate-600 whitespace-nowrap">
-                      {payment.bill_id}
-                    </td>
-                    <td className="py-3 px-4 font-semibold whitespace-nowrap">
-                      {payment.vendor_name}
-                    </td>
-                    <td className="py-3 px-4 text-right font-bold whitespace-nowrap">
-                      {formatINR(payment.total_amount)}
-                    </td>
-                    <td className="py-3 px-4 text-right font-bold text-emerald-600 whitespace-nowrap">
-                      {formatINR(payment.amount_paid)}
-                    </td>
-                    <td className="py-3 px-4 text-right font-bold text-amber-600 whitespace-nowrap">
-                      {formatINR(payment.due_amount)}
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                          payment.payment_status === 'partial'
-                            ? 'bg-amber-50 text-amber-700'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {payment.payment_status === 'partial' ? 'Partial' : 'Unpaid'}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 whitespace-nowrap">
-                      {payment.bill_file_url ? (
-                        <a
-                          href={payment.bill_file_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-vvk-700 font-semibold hover:underline"
-                        >
-                          <FileText className="h-4 w-4" /> Open
-                        </a>
-                      ) : (
-                        '—'
+                    <React.Fragment key={`vendor-group-${group.key}`}>
+                      <tr className="bg-slate-100/90 border-t border-slate-200 font-bold text-slate-900">
+                        <td colSpan={8} className="py-2.5 px-4">
+                          <div className="flex items-center justify-between gap-2">
+                            <span>{group.vendorName}</span>
+                            <span className="text-xs font-semibold text-slate-500">
+                              {group.items.length} invoice{group.items.length === 1 ? '' : 's'}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                          {formatINR(groupTotals.totalAmount)}
+                        </td>
+                        <td className="py-2.5 px-4 text-right whitespace-nowrap text-emerald-700">
+                          {formatINR(groupTotals.amountPaid)}
+                        </td>
+                        <td className="py-2.5 px-4 text-right whitespace-nowrap text-amber-700">
+                          {formatINR(groupTotals.dueAmount)}
+                        </td>
+                        <td colSpan={3} />
+                      </tr>
+                      {group.items.map(({ payment, priority }, idx) =>
+                        renderPaymentRow(payment, priority, idx)
                       )}
-                    </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
-                      {hasPermission('payments.create') && (
-                        <button
-                          type="button"
-                          onClick={() => setSelectedPayment(payment)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-vvk-50 hover:bg-vvk-100 text-vvk-700 font-bold text-xs transition-colors"
-                        >
-                          <IndianRupee className="h-3.5 w-3.5" />
-                          Pay
-                        </button>
-                      )}
-                    </td>
-                  </tr>
+                    </React.Fragment>
                   );
                 })
+              ) : (
+                visiblePayments.map(({ payment, priority }, idx) =>
+                  renderPaymentRow(payment, priority, idx)
+                )
               )}
             </tbody>
             {visiblePayments.length > 0 && (
