@@ -265,7 +265,9 @@ function inferPaymentMode(paymentText: string): 'upi' | 'bank_transfer' | 'cash'
 }
 
 export async function seedLivePayments(pool: mysql.Pool): Promise<void> {
-  const [countRows]: any = await pool.query('SELECT COUNT(*) as count FROM payment_entries');
+  const [countRows]: any = await pool.query(
+    "SELECT COUNT(*) as count FROM payment_entries WHERE voucher_number LIKE 'ENZ-XLS-%'"
+  );
   if ((countRows[0]?.count || 0) > 0) {
     return;
   }
